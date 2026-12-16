@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: windows-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install package and dev dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run pytest suite
+        shell: bash
+        run: pytest -v
+
+      - name: Run integration test script
+        shell: bash
+        run: python testler/test_boardaudit.py
+
+      - name: Check frontend JS syntax
+        shell: bash
+        run: |
+          node --check boardaudit_drc/arayuz/uygulama.js
+          node --check boardaudit_drc/arayuz/gerber.js
+          node --check boardaudit_drc/arayuz/ayarlar.js
+
+      - name: Verify CLI entrypoints
+        shell: bash
+        run: |
+          boardaudit-drc --help
+          boardaudit --help
+
+  action-smoke-test:
+    name: Action Smoke Test (${{ matrix.os }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run BoardAudit-DRC Composite Action (Altium + KiCad 9 samples)
+        id: audit
+        uses: ./
+        with:
+          path: |
+            ornekler/altium_mpu6050/MPU6050_Breakout.PrjPcb
+            ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro
+          profile: jlcpcb_standart
+          output-dir: boardaudit-report
+          fail-on-error: "false"
+          step-summary: "true"
+
+      - name: Validate Action outputs and artifacts
+        shell: bash
+        env:
+          OUT_ERRORS: ${{ steps.audit.outputs.errors }}
+          OUT_WARNINGS: ${{ steps.audit.outputs.warnings }}
+          OUT_INFO: ${{ steps.audit.outputs.info }}
+          OUT_REPORT_DIR: ${{ steps.audit.outputs.report-dir }}
+          OUT_EXIT_CODE: ${{ steps.audit.outputs.exit-code }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          errors = int(os.environ["OUT_ERRORS"])
+          warnings = int(os.environ["OUT_WARNINGS"])
+          exit_code = int(os.environ["OUT_EXIT_CODE"])
+          report_dir = Path(os.environ["OUT_REPORT_DIR"])
+
+          assert errors > 0, f"Expected errors > 0 on sample boards, got {errors}"
+          assert warnings > 0, f"Expected warnings > 0 on sample boards, got {warnings}"
+          assert exit_code == 0, f"Expected exit_code == 0 with fail-on-error=false, got {exit_code}"
+          for name in ("MPU6050_Breakout", "TI-MSP-KICAD9-TUTORIAL"):
+              assert (report_dir / f"{name}.html").is_file(), f"Missing HTML report for {name}"
+              assert (report_dir / f"{name}.json").is_file(), f"Missing JSON report for {name}"
+          assert (report_dir / "index.html").is_file(), "Missing multi-board index.html"
+          total_json_errors = sum(
+              json.loads((report_dir / f"{n}.json").read_text("utf-8"))["ozet"]["hata"]
+              for n in ("MPU6050_Breakout", "TI-MSP-KICAD9-TUTORIAL")
+          )
+          assert total_json_errors == errors
+          print(f"Verified Action outputs: {errors} errors, {warnings} warnings, reports in {report_dir}")
+          PY
+
+      - name: Verify CLI exit code 2 with --hata-varsa-cik
+        shell: bash
+        run: |
+          set +e
+          python -m boardaudit_drc ornekler/kicad_ornek/kicad_ornek.kicad_pcb --cikti boardaudit-report-ci --profil jlcpcb_standart --markdown --hata-varsa-cik --acma > /dev/null
+          rc=$?
+          set -e
+          echo "CLI exit code: $rc"
+          test "$rc" -eq 2
+
+      - name: Upload HTML & JSON report artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: boardaudit-report-${{ matrix.os }}
+          path: ${{ steps.audit.outputs.report-dir }}

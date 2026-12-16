@@ -1,0 +1,184 @@
+# BoardAudit-DRC varsayılan tasarım ve üretim eşikleri.
+# Proje klasöründe `boardaudit.toml` veya web arayüzünden `kullanici_kurallar.toml` ile ezilebilir.
+
+[genel]
+tek_yuz = false                  # true ise alt yüzde bileşen bulunması işaretlenir
+
+[iz]
+sinyal_min_mm = 0.20             # (C §5)
+guc_min_mm = 0.40                # (C §5) güç izi 0,4–0,5 mm
+
+[via]
+cap_min_mm = 0.50                # (C §5) via 0,5 / 0,25 mm
+delik_min_mm = 0.25              # (C §5)
+
+[kristal]
+hat_max_mm = 6.0                 # maksimum kristal iz uzunluğu (mm)
+via_max = 0                      # kristal izlerinde via sınırı
+yuk_ayni_yuz = true              # yük kondansatörleri kristalle aynı yüzde olmalı
+yuk_dielektrik = ["C0G"]
+
+[dekuplaj]
+max_mm = 1.5                     # bypass kondansatörünün besleme pinine en fazla uzaklığı (pad kenarı–pad kenarı)
+haric = []                       # denetlenmeyecek entegreler, ör. ["U9"]
+
+[rf]
+net_desen = '(^|[_/])(RF|ANT|LNA)([_/0-9]|$)|ANTENNA|GPS_IN|U\.?FL'   # (Ö)
+konnektor_desen = 'U\.?FL|IPEX|MHF|SMA|BNC|ANTENNA'
+haric_desen = '^(V|\+)|BIAS|VCC|VDD|PWR|SUPPLY'        # DC besleme netleri RF sayılmaz (VCC_RF, GPS_BIAS)
+yayilim_adim = 3                 # RF yolu seri pasifler (R/L/C/FB) üzerinden bu kadar adım izlenir
+via_max = 0                      # (Ö) net başına; "kısa ve az via'lı"
+genislik_mm = 0.0                # 0 = denetleme; empedans hesabına göre projede verilir
+gnd_referans = true              # (C §5) altında kesintisiz GND, altından güç hattı geçmez
+
+[drc]
+# JLCPCB yetenekleri (jlcpcb.com/capabilities/pcb-capabilities, 6 Aralık 2026'da okundu). _2k: 1–2 katman, _ck: çok katman
+iz_min_2k = 0.10                 # (JLC) en ince iz, 1 oz
+iz_min_ck = 0.09
+aciklik_2k = 0.10                # (JLC) en dar iz–iz / pad–iz açıklığı; altı "hata"
+aciklik_ck = 0.09
+pad_pad = 0.15                   # (JLC) SMD pad–pad (farklı net)
+via_iz = 0.20                    # (JLC) via–iz
+pth_iz = 0.28                    # (JLC) delikli pad–iz (önerilen 0,35)
+npth_iz = 0.20                   # (JLC) kaplamasız delik–iz
+kenar = 0.20                     # (JLC) bakır–frezeli kenar
+via_delik_min = 0.15             # (JLC) via delik / çap / halka
+via_cap_min = 0.25
+via_halka_min = 0.05
+via_delik_tercih = 0.20          # (JLC) altı ve 0,2–0,25 mm delik + 0,45 mm altı çap ek ücretli
+pth_delik_min = 0.15
+pth_delik_max = 6.3              # (JLC) üstü frezeyle
+pth_halka_min_2k = 0.18          # (JLC) PTH halkası mutlak alt sınır
+pth_halka_min_ck = 0.15
+pth_halka_oneri_2k = 0.25        # (JLC) önerilen
+pth_halka_oneri_ck = 0.20
+npth_delik_min = 0.50            # (JLC)
+via_delik_arasi = 0.20           # (JLC) delik kenarları arası
+pad_delik_arasi = 0.45           # (JLC) pad delikleri arası
+serigrafi_cizgi_min = 0.15       # (JLC)
+serigrafi_yazi_min = 1.0         # (JLC) 40 mil
+serigrafi_pad = 0.15             # (JLC) serigrafi–pad
+kart_min_mm = 3.0                # (JLC) FR4
+kural_aciklik = 0.15             # önerilen açıklık eşiği; altı uyarı
+
+[dfm]
+# Gerber'dan üretilebilirlik (JLCDFM, PCBWay / NextPCB DFM, FreeDFM). Bakır / delik eşikleri [drc]'den gelir.
+maske_kopru = 0.10               # (JLC) yeşil maskede en dar set; renkli maskede 0,13
+ada_min_mm2 = 2.0                # bu alandan büyük, pad'siz ve deliksiz bakır parçası "ada"
+denge_fark = 0.40                # (Ö) simetrik katmanlar arası bakır oranı farkı (warp)
+delik_kenar = 0.30               # (Ö) delik kenarı – kart kenarı
+slot_min = 0.50                  # (JLC) en dar frezeli slot
+tent_delik_max = 0.30            # (Seeed / PCBWay) maskeyle güvenle kapatılan en büyük via deliği
+kart_kalinlik_mm = 1.6
+en_boy_max = 10                  # kalınlık / en küçük kaplamalı delik
+pasta_buyuk_pad_max = 0.85       # 4 mm² üstü pad'de pasta oranı (%50–80 önerilir)
+via_cap_maks_mm = 0.8            # bu çapa kadar delikli flaş via sayılır (maskeyle kapanabilir)
+
+[dfa]
+mezar_dogrudan = 0.5             # pad çevresinin dökümle doğrudan temas oranı
+mezar_karsi = 0.15               # öbür pad'in oranı bunun altındaysa mezar taşı riski
+ac_termal = 0.06                 # döküm içindeki pad'in bu orandan az teması "aç termal"
+ince_adim_mm = 0.5               # bu adım ve altı ENIG ister
+mlcc_kenar_mm = 1.0              # (Ö) seramik kondansatör – kart kenarı
+fiducial_bosluk_mm = 1.0         # fiducial pad kenarından bu kadar içinde bakır olmaz
+test_pad_min_mm = 0.8            # (Ö) prob için en küçük test noktası
+test_aralik_mm = 1.27            # test noktaları arası (prob adımı)
+
+[erc]
+direnc_guc_pay = 0.5             # (Ö) direnç gücü anma gücünün bu oranını aşarsa uyarı
+seviye_fark_v = 1.0              # iki entegrenin besleme farkı bunu aşarsa doğrudan bağlantı uyarısı
+fb_pay = 0.05                    # FB bölücüden hesaplanan çıkış ile net adı arasındaki fark
+kristal_parazitik_pf = 3.0       # pin + iz kapasitesi
+kristal_yuk_pay = 0.20           # etkin yük ile kristal CL arasındaki fark
+
+[si]
+donus_bosluk_mm = 1.0            # hızlı izin altında GND olmayan toplam boy
+kenar_mm = 1.0                   # (Ö) saat / RF / USB izi – kart kenarı
+sicaklik_artisi_c = 10           # IPC-2221 akım kapasitesi için
+bakir_oz = 1.0
+via_akim_a = 1.0                 # (Ö) 0,3 mm delikli via başına
+rf_empedans_ohm = 50.0
+empedans_pay = 0.10              # ±%10
+ayrik_max_mm = 5.0               # farksal çiftin ayrı yürüyebileceği toplam boy
+rf_frekans_ghz = 2.4             # RF GND via dikişi (λ/20) için hedef frekans
+hot_loop_max_mm = 5.0            # Buck/Boost giriş kondansatörü – VIN/SW uzaklığı sınırı
+
+[[akim.net]]
+desen = '^\+?V?BATT?|^VIN|^VSYS|LIPO'
+akim_a = 1.0                     # (Ö) batarya / giriş hattı
+[[akim.net]]
+desen = 'VBUS|USB_?5V|^\+?5V'
+akim_a = 0.5                     # (Ö) USB 2.0
+
+[usb]
+uzunluk_farki_max_mm = 1.0       # (Ö) D+/D− boy farkı
+
+[yerlesim]
+mcu_kenar_min_mm = 3.0           # (Ö) "işlemci kenara yapışmaz"
+parca_kenar_min_mm = 0.3         # (Ö)
+alt_yuz_yasak = ["entegre", "kristal"]   # (C §4) çift yüzde entegreler ve yüksek parçalar üstte
+montaj_deligi_min_mm = 2.5       # bu çaptan büyük delik montaj deliği sayılır
+delik_cit_via_min = 4            # (C §5) vida deliklerine GND via çiti; (Ö) en az 4 via
+delik_cit_yaricap_mm = 2.0       # delik kenarından itibaren aranır
+yukseklik_ust_max_mm = 0.0       # >0 ise üst yüz mekanik yükseklik zarfı denetlenir
+yukseklik_alt_max_mm = 0.0       # >0 ise alt yüz mekanik yükseklik zarfı denetlenir
+
+[zorunlu]
+fiducial_min = 2                 # (C §7) fiducial; (Ö) en az 2
+led_min = 1                      # (C §7) güç LED'i
+test_noktasi_min = 1             # (C §7)
+swd_desen = 'SWDIO|SWCLK|SWD'
+uart_desen = '(^|_)(U?S?ART\d*_)?(TX|RX)D?\d*($|_)'
+
+[kondansator]
+gerilim_pay = 1.5                # (Ö) anma gerilimi >= 1,5 × netin en yüksek gerilimi
+dc_bias_pay = 2.0                # (Ö) X5R/X7R ve >= 1 µF için önerilen pay (bilgi)
+dc_bias_min_uf = 1.0
+yasak_dielektrik = ["Y5V", "Z5U"]   # (Ö)
+rf_c0g_max_pf = 1000             # (Ö) RF yolundaki bu değerin altındaki kondansatörler C0G olmalı
+
+[ldo]
+pay_min_v = 0.1                  # (Ö) Vin_min − Vout − düşüm >= 0,1 V
+# Parça bazında yük akımı ve düşüm verilebilir:
+# [ldo.U7]
+# akim_a = 0.15
+# dusum_v = 0.25
+
+[kilif]
+yasak = ["0402", "0201"]         # (C §2) en küçük pasif 0603
+led = ["0805"]                   # (C §2)
+
+[deger]
+seri = "E12"                     # (C §2)
+
+[parametre]
+zorunlu = ["uretici", "mpn", "lcsc"]   # (C §3) üretici, üretici parça no, LCSC kodu
+
+[yasak_parca]
+# Üretimden kalkmış veya yeni tasarımlarda önerilmeyen parçalar
+"AMS1117" = "AMS1117 yerine düşük düşümlü SOT-23 LDO tercih edilmeli"
+"BNO055" = "Bosch tarafından yeni tasarımlar için önerilmiyor (NRND)"
+"ICM-20948" = "NRND (yeni tasarımlar için önerilmiyor)"
+"BNC" = "RF konnektör olarak BNC yerine SMA tercih edilmeli"
+
+[[gerilim.net]]
+desen = '^\+?V?BATT?(_P(OS)?|_IN|_OUT|_SW)?$|^\+?VBAT(_P(OS)?|_IN|_OUT|_SW)?$|LIPO'
+min = 3.5
+max = 4.2
+aciklama = "1S LiPo (Ö: kullanılabilir alt sınır 3,5 V)"
+
+[[gerilim.net]]
+desen = 'VBUS|USB_?5V'
+min = 4.75
+max = 5.25
+aciklama = "USB VBUS"
+
+[cpl.ofset]
+# JLCPCB dizgi kütüphanesi için paket bazlı dönüş açısı düzeltmeleri (derece, isteğe bağlı)
+# Örnek: "SOT-23" = 180, "LQFP" = 270
+
+# Proje boardaudit.toml içinde bilinçli kabul edilen bulgular bastırılabilir:
+# [[yoksay]]
+# kod = "DRC-KENAR"
+# net = "GND"
+# neden = "Kart kenarına kadar GND dökümü bilinçli"

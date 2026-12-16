@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# BoardAudit-DRC local runtime and user files
+raporlar/
+boards.toml
+kartlar.toml
+kullanici_kurallar.toml
+cpl_ofset.toml
+boardaudit-report/
+kartdenetim-rapor/
+
+# IDE / OS / tools
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

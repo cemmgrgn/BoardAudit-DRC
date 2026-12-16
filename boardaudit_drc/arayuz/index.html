@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoardAudit-DRC — PCB &amp; Gerber Denetim Platformu</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/statik/logo-64.png">
+<link rel="apple-touch-icon" href="/statik/logo.png">
+<link rel="stylesheet" href="/statik/stil.css">
+<script>window.ANAHTAR = "{{ANAHTAR}}";</script>
+</head>
+<body>
+<header class="ust">
+  <div class="ust-sol">
+    <button class="ikon-btn" id="solPanelDugme" title="Kart listesini göster / gizle" aria-label="Kart listesini aç veya kapat">☰</button>
+    <button class="marka-btn" id="anaSayfaDugme" title="Ana sayfa ve hızlı yükleme">
+      <img src="/statik/logo-64.png" alt="" width="28" height="28">
+      <span>BoardAudit-DRC</span>
+    </button>
+  </div>
+  <label class="profil-sec" title="Üretici veya atölye kural profili">
+    <span>Üretici Profili</span>
+    <select id="profilSec">
+      <option value="varsayilan">Varsayılan (Genel Kurallar)</option>
+    </select>
+  </label>
+  <div class="ust-eylem">
+    <button class="birincil" id="ekleDugme">+ Kart / Dosya Ekle</button>
+    <button class="ikincil" id="serbestGerberDugme" title="Proje eklemeden doğrudan Gerber ZIP veya klasörü incele">Gerber İncele</button>
+    <button class="ikincil" id="ayarlarUstDugme" title="Tüm denetim eşiklerini, gerilim raylarını, Gerber ve dizgi kurallarını düzenle">⚙ Kurallar &amp; Ayarlar</button>
+    <button class="ikincil bulgu-toggle" id="bulguPanelDugme" title="Bulgular panelini göster / gizle" aria-pressed="true">Bulgular <b id="bulguPanelSayac">0</b></button>
+    <button class="ikincil" id="kisayolDugme" title="Klavye kısayolları ve yardım (?)">?</button>
+  </div>
+</header>
+
+<div class="yerlesim" id="yerlesim">
+  <!-- SOL MENÜ: KARTLAR -->
+  <nav class="ray" aria-label="Projeler">
+    <div class="ray-baslik">
+      <span>Kayıtlı Projeler</span>
+      <button class="kucuk-btn" id="hepsiDugme" title="Kayıtlı tüm projeleri yeniden denetle">Tümünü Denetle</button>
+    </div>
+    <ul id="kartListe" class="kart-liste"></ul>
+    <button class="kart-ekle" id="solEkleDugme">+ Yeni Proje veya Dosya</button>
+  </nav>
+
+  <!-- ORTA ÇALIŞMA ALANI -->
+  <main class="sahne" id="sahne">
+    <!-- KARŞILAMA / HIZLI BAŞLANGIÇ EKRANI -->
+    <section id="anaSayfa" class="ana-sayfa" hidden>
+      <div class="hero">
+        <h1>PCB ve Gerber Tasarımınızı Üretime Hazırlayın</h1>
+        <p class="hero-alt">Altium Designer (<code>.PcbDoc</code>, <code>.SchDoc</code>), KiCad (<code>.kicad_pcb</code>, <code>.kicad_sch</code>) veya Gerber (<code>.zip</code>) dosyalarınızı sürükleyip bırakın — otomatik DRC, DFM, DFA, ERC analizi yapın, tüm kuralları siteden düzenleyin ve tek tıkla JLCPCB uyumlu Gerber + ZIP üretin.</p>
+        <div class="ana-birak" id="anaBirak" tabindex="0">
+          <div class="ana-birak-ikon">⬆</div>
+          <b>Dosyalarınızı buraya sürükleyip bırakın</b>
+          <span>Desteklenenler: .PcbDoc, .SchDoc, .PrjPcb, .kicad_pcb, .kicad_sch, Gerber klasörü veya .ZIP</span>
+          <div class="ana-birak-eylem">
+            <label class="birincil dugme">Dosya Seç ve Yükle<input type="file" id="anaYukleGirdi" multiple hidden></label>
+            <button type="button" class="ikincil" id="anaKlasorDugme">Bilgisayardan Proje Klasörü Bağla</button>
+            <button type="button" class="ikincil" id="anaAyarDugme">⚙ Kuralları Özelleştir</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="adim-izgara">
+        <div class="adim-kart"><span class="adim-no">1</span><h3>Yükle veya Bağla</h3><p>PCB/şematik dosyanızı tarayıcıya sürükleyin ya da yerel proje klasörünüzü tek tıkla bağlayın.</p></div>
+        <div class="adim-kart"><span class="adim-no">2</span><h3>Kart Özelliklerini Gör</h3><p>Boyut, katman yığını, en ince iz/via, 100×100 mm panel verimi ve JLCPCB maliyet uyarılarını inceleyin.</p></div>
+        <div class="adim-kart"><span class="adim-no">3</span><h3>Her Parametreyi Yönet</h3><p>İz, açıklık, via, gerilim rayları, yasak parçalar ve tented via ayarlarını doğrudan siteden değiştirin.</p></div>
+        <div class="adim-kart"><span class="adim-no">4</span><h3>Üretim Paketi Al</h3><p>Uygulama içi Gerber + Excellon + IPC-D-356 ZIP, JLCPCB BOM/CPL, NeoDen YY1 ve PDF rapor alın.</p></div>
+      </div>
+
+      <div id="anaKartlarBolum" class="ana-kartlar" hidden>
+        <h2>Kayıtlı Projeleriniz</h2>
+        <div id="anaKartIzgara" class="ana-kart-izgara"></div>
+      </div>
+    </section>
+
+    <!-- BAĞIMSIZ AYARLAR ALANI (Kart seçili değilken de açılabilir) -->
+    <div id="kartAlani" hidden>
+      <div class="kart-baslik" id="kartBaslik">
+        <div>
+          <h1 id="kartAd"></h1>
+          <p class="kart-meta" id="kartMeta"></p>
+        </div>
+        <div class="kart-eylem" id="kartEylem">
+          <button class="birincil" id="denetleDugme">Denetle</button>
+          <button class="ikincil vurgu-btn" id="gerberUretDugme" title="PCB dosyasından uygulama içi Gerber + Excellon + IPC-D-356 + JLCPCB ZIP üret">Gerber + ZIP Üret</button>
+          <details class="menu" id="aktarMenu">
+            <summary class="ikincil dugme">Dışa Aktar ▾</summary>
+            <div class="menu-liste">
+              <a id="raporLink" target="_blank" rel="noopener">HTML / PDF Tasarım Raporu</a>
+              <button type="button" id="zipIndirMenu" hidden>Üretilen Gerber ZIP İndir</button>
+              <button type="button" id="jlcDugme">JLCPCB BOM + CPL CSV</button>
+              <button type="button" id="yy1Dugme">NeoDen YY1 PnP CSV</button>
+              <button type="button" id="lcscDugme">LCSC Stok &amp; Basic Güncelle</button>
+              <button type="button" id="klasorDugme">Proje Klasörünü Aç</button>
+              <hr>
+              <button type="button" id="silDugme" class="tehlike-oge">Projeyi Listeden Çıkar</button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div id="skorSerit" class="skor-serit" hidden></div>
+      <div class="notlar" id="notlar" hidden></div>
+
+      <div class="kip-sec" id="kipSec" role="tablist" aria-label="Çalışma sekmeleri">
+        <button role="tab" data-kip="ozet" aria-selected="true">Genel Bakış</button>
+        <button role="tab" data-kip="pcb" aria-selected="false">2B PCB</button>
+        <button role="tab" data-kip="gerber" aria-selected="false">Gerber &amp; 3B <b id="gerberSayac"></b></button>
+        <button role="tab" data-kip="bom" aria-selected="false">BOM &amp; Dizgi <b id="bomSayac"></b></button>
+        <button role="tab" data-kip="ayarlar" aria-selected="false">Kurallar &amp; Ayarlar</button>
+        <button role="tab" data-kip="gecmis" aria-selected="false">Geçmiş &amp; Fark</button>
+      </div>
+
+      <!-- 1. GENEL BAKIŞ & KART ÖZELLİKLERİ -->
+      <section id="ozetAlani">
+        <div id="ozellikIcerik" class="ozellik-icerik"></div>
+      </section>
+
+      <!-- 2. 2B PCB İNCELEYİCİ -->
+      <section id="pcbAlani" hidden>
+        <div class="gorunum" id="gorunum">
+          <div class="gorunum-arac">
+            <div class="yuz-sec" role="tablist" aria-label="Kart yüzü">
+              <button role="tab" data-yuz="T" aria-selected="true">Üst yüz</button>
+              <button role="tab" data-yuz="B" aria-selected="false">Alt yüz</button>
+            </div>
+            <div class="vurgula-arac">
+              <input type="search" id="vurgulaGirdi" list="vurgulaListe" placeholder="Net veya parça vurgula (örn. GND, U1)" aria-label="Net veya parça vurgula">
+              <datalist id="vurgulaListe"></datalist>
+              <button id="vurgulaTemizle" title="Vurguyu kaldır" hidden>✕</button>
+            </div>
+            <div class="yakin">
+              <button id="cetvelDugme" aria-pressed="false" title="İki nokta arası mesafe ölç (Shift+sürükle)">Cetvel</button>
+              <button id="yonDugme" aria-pressed="true" title="Parça Pin-1 / yön oklarını göster veya gizle">Yön</button>
+              <button id="uzakDugme" aria-label="Uzaklaştır">−</button>
+              <button id="sigdirDugme">Sığdır</button>
+              <button id="yakinDugme" aria-label="Yakınlaştır">+</button>
+            </div>
+          </div>
+          <div class="tuval" id="tuval" tabindex="0" aria-label="Kart görünümü: tekerlekle yakınlaştır, sürükleyerek kaydır"></div>
+          <div class="pcb-hud" id="pcbHoverBilgi"><span>İmleci kart üzerinde gezdirin · Pad veya ize tıklayarak vurgulayın</span></div>
+          <p class="tuval-not" id="tuvalNot"></p>
+        </div>
+      </section>
+
+      <!-- 3. GERBER & 3B GÖRÜNÜM -->
+      <section id="gerberAlani" hidden>
+        <div class="gerber-kaynak">
+          <p id="gerberKaynak"></p>
+          <div class="kart-eylem">
+            <button class="birincil" id="gerberUretIcDugme" title="PCB dosyasından uygulama içi Gerber üret">PCB'den Üret</button>
+            <button class="ikincil" id="gerberZipDugme" hidden>ZIP İndir</button>
+            <button class="ikincil" id="gerberBulDugme">Proje Çıktısını Bul</button>
+            <button class="ikincil" id="gerberXorDugme" title="İki Gerber setini piksel XOR ile karşılaştır">XOR Fark</button>
+            <button class="ikincil" data-gsec="gerber">Klasör</button>
+            <button class="ikincil" data-gsec="gerberzip">Zip</button>
+            <label class="ikincil dugme">Yükle<input type="file" id="gerberDosya" multiple hidden></label>
+          </div>
+        </div>
+        <div class="gorunum" id="gerberGorunum">
+          <div class="gorunum-arac">
+            <div class="yuz-sec" id="gerberSekme" role="tablist" aria-label="Gerber görünümü">
+              <button role="tab" data-g="ust" aria-selected="true">Üst</button>
+              <button role="tab" data-g="alt" aria-selected="false">Alt</button>
+              <button role="tab" data-g="katman" aria-selected="false">Katmanlar</button>
+              <button role="tab" data-g="3b" aria-selected="false">3B</button>
+              <button role="tab" data-g="xor" aria-selected="false" id="gXorTab" hidden>XOR Farkı</button>
+            </div>
+            <div class="gerber-ayar">
+              <label>Maske <select id="maskeRenk">
+                <option value="yesil">yeşil</option><option value="siyah">siyah</option><option value="mavi">mavi</option>
+                <option value="kirmizi">kırmızı</option><option value="mor">mor</option><option value="beyaz">beyaz</option>
+              </select></label>
+              <label>Yüzey <select id="yuzeyKaplama"><option value="enig">ENIG</option><option value="hasl">HASL</option></select></label>
+              <label title="3B görünümde PCB parça gövdelerini göster"><input type="checkbox" id="gParca3b" checked> 3B parça</label>
+              <label title="PCB SVG'sini Gerber üstüne şeffaf bindir">PCB <input type="range" id="pcbBindir" min="0" max="100" value="0" style="width:52px;vertical-align:middle"></label>
+            </div>
+            <div class="yakin">
+              <button id="gCetvel" aria-pressed="false" title="Gerber üzerinde mesafe ölç (Shift+sürükle)">Cetvel</button>
+              <button id="gUzak" aria-label="Uzaklaştır">−</button>
+              <button id="gSigdir">Sığdır</button>
+              <button id="gYakin" aria-label="Yakınlaştır">+</button>
+            </div>
+          </div>
+          <div class="tuval gerber-tuval" id="gerberTuval" tabindex="0">
+            <canvas id="g2d" aria-label="Gerber görünümü"></canvas>
+            <div id="gerberPcbBindir" class="gerber-pcb-bindir" hidden></div>
+            <canvas id="g3d" hidden aria-label="3B kart görünümü"></canvas>
+            <div id="xorAlani" class="xor-alani" hidden></div>
+            <div class="katman-liste" id="katmanListe" hidden></div>
+            <div class="birak" id="birak"><p>Gerber dosyalarını, klasörü ya da zip'i buraya bırakın — veya üstten <b>PCB'den Üret</b>'e tıklayın</p></div>
+          </div>
+          <p class="tuval-not" id="gerberNot"></p>
+        </div>
+        <div id="gerberOzet" class="gerber-ozet"></div>
+        <section class="dosya-bolum" aria-label="Gerber dosyaları">
+          <h2>Gerber Dosyaları</h2>
+          <div id="dosyaTablo"></div>
+        </section>
+      </section>
+
+      <!-- 4. BOM & DİZGİ -->
+      <section id="bomAlani" hidden>
+        <div class="bom-arac">
+          <input type="search" id="bomAra" placeholder="Değer, designator, kılıf veya LCSC ara">
+          <div class="bom-filtre" id="bomFiltre" role="group" aria-label="LCSC filtresi">
+            <button type="button" data-bf="hepsi" aria-pressed="true">Tümü</button>
+            <button type="button" data-bf="basic" aria-pressed="false">Basic</button>
+            <button type="button" data-bf="ext" aria-pressed="false">Extended</button>
+            <button type="button" data-bf="yok" aria-pressed="false">Kod yok</button>
+          </div>
+          <div class="kart-eylem">
+            <button class="ikincil" id="bomJlcBtn">JLCPCB BOM + CPL</button>
+            <button class="ikincil" id="bomYy1Btn">NeoDen YY1 PnP</button>
+            <button class="ikincil" id="bomLcscBtn">LCSC Güncelle</button>
+          </div>
+        </div>
+        <div id="bomTablo" class="veri-tablo-kutu"></div>
+      </section>
+
+      <!-- 5. KURALLAR & AYARLAR (TAM EŞİK / PARAMETRE YÖNETİMİ) -->
+      <section id="ayarlarAlani" hidden>
+        <div class="ayar-ust">
+          <div class="ayar-kapsam" role="group" aria-label="Ayar kapsamı">
+            <button type="button" data-kapsam="genel" aria-pressed="true">Tüm Kartlar (Genel)</button>
+            <button type="button" data-kapsam="kart" aria-pressed="false" id="ayarKapsamKart">Bu Karta Özel</button>
+          </div>
+          <input type="search" id="ayarAra" class="ayar-ara" placeholder="Parametre ara (örn. via, açıklık, tented, kristal, LDO, 0402…)">
+          <div class="ayar-sablon-bar" id="ayarSablonBar" title="Üretici şablonunu forma doldur"></div>
+        </div>
+        <p class="ayar-kaynak" id="ayarKaynak"></p>
+
+        <div class="ayar-yerlesim">
+          <nav class="ayar-menu" id="ayarMenu" aria-label="Ayar kategorileri"></nav>
+          <div class="ayar-icerik" id="ayarIcerik"></div>
+        </div>
+
+        <div class="ayar-alt-bar" id="ayarAltBar">
+          <span id="ayarDurumMetin" class="ayar-durum">Tüm değişiklikler güncel.</span>
+          <div class="kart-eylem">
+            <button type="button" class="ikincil" id="ayarJsonIndir" title="Mevcut kuralları JSON olarak dışa aktar">JSON İndir</button>
+            <label class="ikincil dugme" title="JSON kural dosyası yükle">JSON Yükle<input type="file" id="ayarJsonYukle" accept=".json" hidden></label>
+            <button type="button" class="ikincil tehlike" id="ayarSifirla">Varsayılana Sıfırla</button>
+            <button type="button" class="birincil" id="ayarKaydet">Kaydet ve Yeniden Denetle</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. GEÇMİŞ, REVİZYON FARKI & BASTIRILANLAR -->
+      <section id="gecmisAlani" hidden>
+        <div class="gecmis-kart">
+          <h2>Denetim Eğilimi</h2>
+          <div id="gecmisGrafik" class="gecmis-grafik"></div>
+        </div>
+        <div class="gecmis-kart">
+          <h2>Son İki Denetim Arasındaki Fark</h2>
+          <div id="farkKutusu" class="fark-kutusu"></div>
+        </div>
+        <div class="gecmis-kart">
+          <h2>Bastırılan Bulgular (<code>[[yoksay]]</code>)</h2>
+          <div id="yoksayTablo"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SAĞ PANEL: BULGULAR (AÇILIP KAPANABİLİR) -->
+  <aside class="bulgular" id="bulgularPanel" aria-label="Bulgular">
+    <div class="bulgu-baslik">
+      <b>Denetim Bulguları</b>
+      <button type="button" class="kucuk-btn" id="bulguKapatDugme" title="Bulgular panelini gizle">Gizle ✕</button>
+    </div>
+    <div class="bulgu-arac">
+      <div class="kategori" id="kategori" role="tablist" aria-label="Bulgu türü"></div>
+      <div class="suzgec" id="suzgec">
+        <button data-s="hata" aria-pressed="true"><i></i>Hata <b>0</b></button>
+        <button data-s="uyari" aria-pressed="true"><i></i>Uyarı <b>0</b></button>
+        <button data-s="bilgi" aria-pressed="true"><i></i>Bilgi <b>0</b></button>
+      </div>
+      <input type="search" id="ara" placeholder="Parça, net veya kural kodu ara" aria-label="Bulgularda ara">
+    </div>
+    <ol class="bulgu-liste" id="bulguListe"></ol>
+  </aside>
+</div>
+
+<!-- KART / DOSYA EKLE DİYALOĞU -->
+<dialog id="ekleDiyalog" class="diyalog">
+  <form method="dialog" id="ekleForm">
+    <h2>Yeni Proje veya Dosya Ekle</h2>
+    <p class="aciklama">Dosyalarınızı doğrudan tarayıcıya yükleyebilir ya da bilgisayarınızdaki Altium/KiCad proje klasörünü bağlayabilirsiniz. Orijinal dosyalarınıza hiçbir zaman dokunulmaz.</p>
+    <div class="ekle-sekme" id="ekleSekme">
+      <button type="button" data-es="yukle" aria-selected="true">Tarayıcıdan Dosya Yükle</button>
+      <button type="button" data-es="yerel" aria-selected="false">Bilgisayardan Klasör Bağla</button>
+    </div>
+    <div id="ekleYukleBolum">
+      <div class="diyalog-birak" id="diyalogBirak">
+        <b>.PcbDoc, .SchDoc, .kicad_pcb veya .ZIP seçin / bırakın</b>
+        <label class="ikincil dugme">Dosya Seç<input type="file" id="diyalogDosyaGirdi" multiple hidden></label>
+        <span id="diyalogDosyaAd" class="secili-dosya-not">Henüz dosya seçilmedi</span>
+      </div>
+      <label>Proje adı (isteğe bağlı)<input id="ekleYukleAd" placeholder="Boş bırakılırsa dosya adı kullanılır"></label>
+    </div>
+    <div id="ekleYerelBolum" hidden>
+      <label>Proje yolu
+        <span class="yol-satir">
+          <input name="yol" id="ekleYol" placeholder="C:\Projeler\Kart\Proje.PrjPcb">
+          <button type="button" class="ikincil" data-sec="dosya">Dosya seç</button>
+          <button type="button" class="ikincil" data-sec="klasor">Klasör seç</button>
+        </span>
+      </label>
+      <label>Kart adı <input name="ad" id="ekleAd" placeholder="Boş bırakılırsa dosya adı"></label>
+      <label>PcbDoc (isteğe bağlı) <input name="pcb" id="eklePcb" placeholder="Projede birden çok PcbDoc varsa hangisi"></label>
+    </div>
+    <p class="hata-metin" id="ekleHata" role="alert"></p>
+    <div class="diyalog-eylem">
+      <button value="iptal" class="ikincil" formnovalidate>Vazgeç</button>
+      <button value="ekle" class="birincil" id="ekleOnay">Ekle ve Denetle</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- GERBER ÜRET AYAR DİYALOĞU -->
+<dialog id="gerberUretDiyalog" class="diyalog">
+  <form method="dialog" id="gerberUretForm">
+    <h2>PCB'den Gerber + ZIP Üret</h2>
+    <p class="aciklama">Seçili PCB dosyasından RS-274X/X2 Gerber, Excellon delik, IPC-D-356 netlist ve JLCPCB uyumlu ZIP arşivi üretilir; ardından otomatik DFM ve elektriksel öz-doğrulama çalışır.</p>
+    <div class="gerber-sablon" id="gerberSablon" role="group" aria-label="Hazır şablonlar">
+      <button type="button" data-sab="jlc">JLCPCB Standart</button>
+      <button type="button" data-sab="debug">Test / Açık Via</button>
+      <button type="button" data-sab="qfn">İnce Adım / QFN</button>
+      <button type="button" data-sab="cnc">Atölye CNC</button>
+    </div>
+    <div class="ayar-izgara">
+      <label>Lehim maskesi genişlemesi (mm)
+        <input type="number" id="guMaske" step="0.01" min="0" max="0.25" value="0.05">
+      </label>
+      <label>Krem lehim (pasta) farkı (mm)
+        <input type="number" id="guPasta" step="0.01" min="-0.15" max="0.10" value="0.00">
+      </label>
+    </div>
+    <label class="secenek-satir"><input type="checkbox" id="guTented" checked> <span><b>Via'ları maskeyle kapat (Tented Via)</b> — işaret kaldırılırsa via'lar lehim maskesinde açık bırakılır</span></label>
+    <label class="secenek-satir"><input type="checkbox" id="guTermalPasta"> <span><b>Büyük termal pad'lerde 2×2 pasta penceresi</b> (≥ 4 mm² pad'lerde ~%70 doluluk)</span></label>
+    <label class="secenek-satir"><input type="checkbox" id="guYazi" checked> <span><b>Serigrafi yazılarını çiz</b> (gömülü vektör karakter seti)</span></label>
+    <label class="secenek-satir"><input type="checkbox" id="guIpc" checked> <span><b>IPC-D-356 netlist üret ve öz-doğrula</b> (üretilen Gerber'da kısa/açık devre kontrolü)</span></label>
+    <label class="secenek-satir"><input type="checkbox" id="guKicadCli"> <span><b>KiCad CLI motorunu kullan</b> (yalnız KiCad projelerinde ve <code>kicad-cli</code> kuruluysa)</span></label>
+    <p class="hata-metin" id="guHata" role="alert"></p>
+    <div class="diyalog-eylem">
+      <button value="iptal" class="ikincil" formnovalidate>Vazgeç</button>
+      <button value="uret" class="birincil" id="guOnay">Üret ve Denetle</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- KLAVYE KISAYOLLARI & YARDIM DİYALOĞU -->
+<dialog id="kisayolDiyalog" class="diyalog">
+  <h2>Hızlı Kullanım &amp; Klavye Kısayolları</h2>
+  <p class="aciklama">Herhangi bir proje yükleyip <b>Genel Bakış</b>'tan kart özelliklerini görebilir, <b>Kurallar &amp; Ayarlar</b> sekmesinden tüm DRC, DFM, RF, gerilim ve Gerber parametrelerini doğrudan değiştirebilirsiniz.</p>
+  <table class="mini-tablo kisayol-tablo">
+    <tbody>
+      <tr><td><kbd>1</kbd> – <kbd>6</kbd></td><td>Sekmeler arası geçiş (Genel Bakış, 2B PCB, Gerber, BOM, Ayarlar, Geçmiş)</td></tr>
+      <tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Sonraki / önceki bulguya git ve 2B PCB'de yakınlaştır</td></tr>
+      <tr><td><kbd>T</kbd> / <kbd>B</kbd></td><td>2B PCB'de Üst / Alt yüzü göster</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Kartı görünüme sığdır</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Bulgularda arama kutusuna odaklan</td></tr>
+      <tr><td><kbd>Shift</kbd> + sürükle</td><td>2B PCB ve Gerber üzerinde iki nokta arası mesafe ölç</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Seçimi, vurguyu veya açık menüyü temizle</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Bu yardım penceresini aç / kapat</td></tr>
+    </tbody>
+  </table>
+  <div class="diyalog-eylem">
+    <button class="birincil" onclick="this.closest('dialog').close()">Kapat</button>
+  </div>
+</dialog>
+
+<div class="bildirim" id="bildirim" role="status" aria-live="polite"></div>
+<script src="/statik/uygulama.js"></script>
+<script src="/statik/ayarlar.js"></script>
+<script src="/statik/gerber.js"></script>
+</body>
+</html>

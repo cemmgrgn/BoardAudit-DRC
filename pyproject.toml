@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boardaudit-drc"
+version = "0.4.0"
+description = "Offline automated schematic, PCB, Gerber DRC/DFM, ERC, DFA and SI/PI auditor for Altium Designer and KiCad 6-9"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Cem Girgin" },
+]
+keywords = ["pcb", "altium", "kicad", "gerber", "drc", "dfm", "dfa", "erc", "jlcpcb", "eda"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
+dependencies = [
+    "olefile>=0.46",
+    "shapely>=2.0",
+    "numpy>=1.24",
+    "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+boardaudit-drc = "boardaudit_drc.__main__:main"
+boardaudit = "boardaudit_drc.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/cemmgrgn/BoardAudit-DRC"
+Repository = "https://github.com/cemmgrgn/BoardAudit-DRC"
+Issues = "https://github.com/cemmgrgn/BoardAudit-DRC/issues"
+
+[tool.setuptools.packages.find]
+include = ["boardaudit_drc*"]
+
+[tool.setuptools.package-data]
+boardaudit_drc = ["varsayilan.toml", "arayuz/*"]
