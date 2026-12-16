@@ -84,4 +84,4 @@ runs:
         INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
         INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
         INPUT_STEP_SUMMARY: ${{ inputs.step-summary }}
-      run: python "$ACTION_PATH/araclar/gh_action.py"
+      run: python "$ACTION_PATH/scripts/gh_action.py"

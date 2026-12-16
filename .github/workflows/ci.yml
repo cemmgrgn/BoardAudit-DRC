@@ -54,20 +54,20 @@ jobs:
 
       - name: Run integration test script
         shell: bash
-        run: python testler/test_boardaudit.py
+        run: python tests/test_boardaudit.py
 
       - name: Check frontend JS syntax
         shell: bash
         run: |
-          node --check boardaudit_drc/arayuz/uygulama.js
-          node --check boardaudit_drc/arayuz/gerber.js
-          node --check boardaudit_drc/arayuz/ayarlar.js
+          node --check boardaudit_drc/ui/uygulama.js
+          node --check boardaudit_drc/ui/gerber.js
+          node --check boardaudit_drc/ui/ayarlar.js
           node --check web/pyodide_bridge.js
           node --check web/pyodide_worker.js
 
       - name: Verify Pages bundle build
         shell: bash
-        run: python araclar/build_pages.py dist-pages
+        run: python scripts/build_pages.py dist-pages
 
       - name: Verify CLI entrypoints
         shell: bash
@@ -91,8 +91,8 @@ jobs:
         uses: ./
         with:
           path: |
-            ornekler/altium_mpu6050/MPU6050_Breakout.PrjPcb
-            ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro
+            examples/altium_mpu6050/MPU6050_Breakout.PrjPcb
+            examples/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro
           profile: jlcpcb_standart
           output-dir: boardaudit-report
           fail-on-error: "false"
@@ -135,7 +135,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python -m boardaudit_drc ornekler/kicad_ornek/kicad_ornek.kicad_pcb --cikti boardaudit-report-ci --profil jlcpcb_standart --markdown --hata-varsa-cik --acma > /dev/null
+          python -m boardaudit_drc examples/kicad_sample/kicad_sample.kicad_pcb --cikti boardaudit-report-ci --profil jlcpcb_standart --markdown --hata-varsa-cik --acma > /dev/null
           rc=$?
           set -e
           echo "CLI exit code: $rc"

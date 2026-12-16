@@ -1,9 +1,9 @@
 """BoardAudit-DRC kapsamlı birim ve regresyon test paketi.
 
 Çalıştırma (proje kökünden):
-    python -m unittest testler/test_inceleme_paketi.py -v
+    python -m unittest tests/test_inceleme_paketi.py -v
     # veya doğrudan:
-    python testler/test_inceleme_paketi.py
+    python tests/test_inceleme_paketi.py
 """
 from __future__ import annotations
 

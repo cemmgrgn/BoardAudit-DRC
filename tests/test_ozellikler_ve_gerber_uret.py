@@ -338,7 +338,7 @@ class TestGerberUretVeXor(unittest.TestCase):
             self.assertIn("X9200000Y16000000D03*", gts_acik)
 
     def test_gerber_uret_kicad_y_asagi_round_trip(self):
-        kicad_klasor = KOK / "ornekler" / "kicad_ornek"
+        kicad_klasor = KOK / "examples" / "kicad_sample"
         T, _ = uygulama.yukle(kicad_klasor)
         self.assertTrue(T.pcb_var)
         self.assertFalse(T.y_yukari)
@@ -483,7 +483,7 @@ class TestProfillerRaporVeApi(unittest.TestCase):
         self.assertTrue(any(p["id"] == "jlcpcb_standart" for p in profiller))
 
         # 2) İzole çalışma klasöründe kart ekle + /api/gerber-uret + /api/gerber-zip + /api/gerber-xor
-        kicad_klasor = KOK / "ornekler" / "kicad_ornek"
+        kicad_klasor = KOK / "examples" / "kicad_sample"
         with tempfile.TemporaryDirectory() as td:
             kok = Path(td)
             with (
@@ -557,7 +557,7 @@ class TestProfillerRaporVeApi(unittest.TestCase):
 
                 # 4) POST /api/yukle (tarayıcıdan .kicad_pcb yükleme + yoksay ekle/sil)
                 import base64
-                pcb_dosya = kicad_klasor / "kicad_ornek.kicad_pcb"
+                pcb_dosya = kicad_klasor / "kicad_sample.kicad_pcb"
                 b64 = base64.b64encode(pcb_dosya.read_bytes()).decode("ascii")
                 st_u, raw_u, _ = _calistir(
                     "/api/yukle",

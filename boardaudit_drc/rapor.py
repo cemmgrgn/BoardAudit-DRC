@@ -8,7 +8,7 @@ import json
 import math
 from pathlib import Path
 
-_LOGO = Path(__file__).with_name("arayuz") / "logo-64.png"
+_LOGO = Path(__file__).with_name("ui") / "logo-64.png"
 FAVICON = ("<link rel=\"icon\" type=\"image/png\" href=\"data:image/png;base64,"
            + base64.b64encode(_LOGO.read_bytes()).decode() + "\">") if _LOGO.exists() else ""
 

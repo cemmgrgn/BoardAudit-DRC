@@ -1,4 +1,4 @@
-"""BoardAudit-DRC testleri: `python testler/test_boardaudit.py` (pytest de çalıştırır).
+"""BoardAudit-DRC testleri: `python tests/test_boardaudit.py` (pytest de çalıştırır).
 
 KiCad, Altium, Gerber, DFM, ERC/DFA ve tasarım inceleme testleri depodaki MIT lisanslı açık kaynak
 örnek kartlar ve sentetik kartlarla çalışır.
@@ -33,7 +33,7 @@ def test_mpn():
 
 
 def test_kicad_ornek():
-    T = kicad.yukle(KOK / "ornekler" / "kicad_ornek" / "kicad_ornek.kicad_pcb")
+    T = kicad.yukle(KOK / "examples" / "kicad_sample" / "kicad_sample.kicad_pcb")
     assert T.pcb_var and len(T.parcalar) == 6 and T.parcalar["U1"].pinler["1"] == "VDD"
     B, C = denetimler.calistir(T, K)
     k = kodlar(B)
@@ -51,8 +51,8 @@ def test_kicad_ornek():
     assert abs(float(osc_out.olcum.split()[0]) - 8.0) < 1.5  # yay boyu hesaplandı
 
 
-ALTIUM_ORNEK = KOK / "ornekler" / "altium_mpu6050" / "MPU6050_Breakout.PrjPcb"
-KICAD9_ORNEK = KOK / "ornekler" / "kicad9_mspm0" / "TI-MSP-KICAD9-TUTORIAL.kicad_pro"
+ALTIUM_ORNEK = KOK / "examples" / "altium_mpu6050" / "MPU6050_Breakout.PrjPcb"
+KICAD9_ORNEK = KOK / "examples" / "kicad9_mspm0" / "TI-MSP-KICAD9-TUTORIAL.kicad_pro"
 
 
 def test_altium_mpu6050_ornek():

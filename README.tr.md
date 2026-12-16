@@ -1,6 +1,6 @@
 # BoardAudit-DRC
 
-<img src="boardaudit_drc/arayuz/logo.png" width="96" alt="BoardAudit-DRC logosu">
+<img src="boardaudit_drc/ui/logo.png" width="96" alt="BoardAudit-DRC logosu">
 
 [![CI](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml/badge.svg)](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml)
 [![Web Uygulaması](https://img.shields.io/badge/web%20uygulamas%C4%B1-GitHub%20Pages%20(Pyodide)-22c55e.svg)](https://cemmgrgn.github.io/BoardAudit-DRC/)
@@ -10,6 +10,18 @@
 🇬🇧 [English Documentation](README.md) · 🌐 **[Tarayıcıda Hemen Dene (GitHub Pages / WebAssembly)](https://cemmgrgn.github.io/BoardAudit-DRC/)**
 
 Altium Designer (`PrjPcb`, `PcbDoc`, `SchDoc`), KiCad 6–9 (`.kicad_pro`, `.kicad_pcb`, `.kicad_sch`) ve RS-274X / Excellon Gerber setleri için yerel, çevrimdışı çalışan otomatik şema, PCB, DRC/DFM, ERC, DFA ve SI/PI denetçisi.
+
+---
+
+## Ekran Görüntüleri
+
+| Genel Bakış ve Kart Özellikleri | Etkileşimli 2B PCB ve Bulgular |
+| :---: | :---: |
+| ![Genel Bakış ve Kart Özellikleri](docs/screenshots/overview.png) | ![Etkileşimli 2B PCB Görünümü](docs/screenshots/pcb-2d.png) |
+
+| Uygulama İçi Gerber DFM ve 3B WebGL | Web Kurallar ve Üretici Profilleri |
+| :---: | :---: |
+| ![Gerber DFM ve 3B WebGL](docs/screenshots/gerber-3d.png) | ![Kurallar ve Ayarlar Düzenleyici](docs/screenshots/rules-editor.png) |
 
 ---
 
@@ -66,11 +78,11 @@ Windows'ta `BoardAudit-DRC.bat` dosyasına çift tıklayabilirsiniz. Sunucu `htt
 
 ```bash
 # Depodaki MIT lisanslı açık kaynak Altium veya KiCad 9 örnek projelerini denetle (HTML + JSON)
-boardaudit-drc ornekler/altium_mpu6050/MPU6050_Breakout.PrjPcb --acma
-boardaudit-drc ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --acma
+boardaudit-drc examples/altium_mpu6050/MPU6050_Breakout.PrjPcb --acma
+boardaudit-drc examples/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --acma
 
 # Üretici profili ve Markdown çıktısı ile CI modu
-boardaudit-drc ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --profil jlcpcb_standart --markdown --hata-varsa-cik
+boardaudit-drc examples/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --profil jlcpcb_standart --markdown --hata-varsa-cik
 
 # JSON çıktı
 boardaudit-drc path/to/project.PrjPcb --json --cikti ./raporlar
@@ -130,11 +142,11 @@ Kurallar şu öncelik sırasıyla birleştirilir:
 
 ## Örnek Projeler
 
-`ornekler/` klasöründe hemen denemek için MIT lisanslı açık kaynak referans tasarımlar yer alır:
+`examples/` klasöründe hemen denemek için MIT lisanslı açık kaynak referans tasarımlar yer alır:
 
-- `ornekler/altium_mpu6050/` — [pms67/MPU6050_Breakout](https://github.com/pms67/MPU6050_Breakout) (Altium Designer, MIT Lisansı)
-- `ornekler/kicad9_mspm0/` — [pms67/kicad9-ti-mspm0-tutorial](https://github.com/pms67/kicad9-ti-mspm0-tutorial) (KiCad 9, MIT Lisansı)
-- `ornekler/kicad_ornek/` — deterministik birim testleri için küçük sentetik KiCad 8 kartı
+- `examples/altium_mpu6050/` — [pms67/MPU6050_Breakout](https://github.com/pms67/MPU6050_Breakout) (Altium Designer, MIT Lisansı)
+- `examples/kicad9_mspm0/` — [pms67/kicad9-ti-mspm0-tutorial](https://github.com/pms67/kicad9-ti-mspm0-tutorial) (KiCad 9, MIT Lisansı)
+- `examples/kicad_sample/` — deterministik birim testleri için küçük sentetik KiCad 8 kartı
 
 ---
 
@@ -142,10 +154,12 @@ Kurallar şu öncelik sırasıyla birleştirilir:
 
 ```bash
 pytest -v
-python testler/test_boardaudit.py
-node --check boardaudit_drc/arayuz/uygulama.js
-node --check boardaudit_drc/arayuz/gerber.js
-node --check boardaudit_drc/arayuz/ayarlar.js
+python tests/test_boardaudit.py
+node --check boardaudit_drc/ui/uygulama.js
+node --check boardaudit_drc/ui/gerber.js
+node --check boardaudit_drc/ui/ayarlar.js
+node --check web/pyodide_bridge.js
+node --check web/pyodide_worker.js
 ```
 
 ---

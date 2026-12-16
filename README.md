@@ -1,6 +1,6 @@
 # BoardAudit-DRC
 
-<img src="boardaudit_drc/arayuz/logo.png" width="96" alt="BoardAudit-DRC logo">
+<img src="boardaudit_drc/ui/logo.png" width="96" alt="BoardAudit-DRC logo">
 
 [![CI](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml/badge.svg)](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml)
 [![Web App](https://img.shields.io/badge/web%20app-GitHub%20Pages%20(Pyodide)-22c55e.svg)](https://cemmgrgn.github.io/BoardAudit-DRC/)
@@ -10,6 +10,18 @@
 🇹🇷 [Türkçe Dokümantasyon](README.tr.md) · 🌐 **[Try in Browser (GitHub Pages / WebAssembly)](https://cemmgrgn.github.io/BoardAudit-DRC/)**
 
 Offline, read-only automated schematic, PCB, and Gerber auditing tool for **Altium Designer** (`PrjPcb`, `PcbDoc`, `SchDoc`), **KiCad 6–9** (`.kicad_pro`, `.kicad_pcb`, `.kicad_sch`), and **RS-274X / Excellon** Gerber packages. Runs manufacturing DRC/DFM, ERC, DFA, SI/PI, impedance, BOM/CPL/NeoDen YY1 checks, generates Gerber/IPC-D-356 exports, serves an interactive local 2D/3D web UI, and integrates directly with **GitHub Actions**.
+
+---
+
+## Screenshots
+
+| Overview & Board Properties | Interactive 2D PCB & Findings |
+| :---: | :---: |
+| ![Overview & Board Properties](docs/screenshots/overview.png) | ![Interactive 2D PCB Viewer](docs/screenshots/pcb-2d.png) |
+
+| In-App Gerber DFM & WebGL 3D Viewer | Web Rules & Manufacturer Profiles |
+| :---: | :---: |
+| ![Gerber DFM & 3D WebGL Viewer](docs/screenshots/gerber-3d.png) | ![Web Rules & Settings Editor](docs/screenshots/rules-editor.png) |
 
 ---
 
@@ -71,11 +83,11 @@ On Windows, double-click `BoardAudit-DRC.bat`. The server listens on `http://127
 
 ```bash
 # Audit the bundled MIT-licensed Altium or KiCad 9 sample projects (standalone HTML + JSON reports)
-boardaudit-drc ornekler/altium_mpu6050/MPU6050_Breakout.PrjPcb --acma
-boardaudit-drc ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --acma
+boardaudit-drc examples/altium_mpu6050/MPU6050_Breakout.PrjPcb --acma
+boardaudit-drc examples/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --acma
 
 # CI mode with manufacturer profile, Markdown output, and non-zero exit on errors
-boardaudit-drc ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --profil jlcpcb_standart --markdown --hata-varsa-cik
+boardaudit-drc examples/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro --profil jlcpcb_standart --markdown --hata-varsa-cik
 
 # JSON output
 boardaudit-drc path/to/project.PrjPcb --json --cikti ./reports
@@ -171,11 +183,11 @@ neden = "Intentional GND copper pour to board edge"
 
 ## Sample Projects
 
-The `ornekler/` directory ships with MIT-licensed open-source reference designs for immediate testing (no private boards included):
+The `examples/` directory ships with MIT-licensed open-source reference designs for immediate testing (no private boards included):
 
-- `ornekler/altium_mpu6050/` — [pms67/MPU6050_Breakout](https://github.com/pms67/MPU6050_Breakout) (Altium Designer, MIT License)
-- `ornekler/kicad9_mspm0/` — [pms67/kicad9-ti-mspm0-tutorial](https://github.com/pms67/kicad9-ti-mspm0-tutorial) (KiCad 9, MIT License)
-- `ornekler/kicad_ornek/` — minimal synthetic KiCad 8 fixture for deterministic unit tests
+- `examples/altium_mpu6050/` — [pms67/MPU6050_Breakout](https://github.com/pms67/MPU6050_Breakout) (Altium Designer, MIT License)
+- `examples/kicad9_mspm0/` — [pms67/kicad9-ti-mspm0-tutorial](https://github.com/pms67/kicad9-ti-mspm0-tutorial) (KiCad 9, MIT License)
+- `examples/kicad_sample/` — minimal synthetic KiCad 8 fixture for deterministic unit tests
 
 ---
 
@@ -183,10 +195,12 @@ The `ornekler/` directory ships with MIT-licensed open-source reference designs 
 
 ```bash
 pytest -v
-python testler/test_boardaudit.py
-node --check boardaudit_drc/arayuz/uygulama.js
-node --check boardaudit_drc/arayuz/gerber.js
-node --check boardaudit_drc/arayuz/ayarlar.js
+python tests/test_boardaudit.py
+node --check boardaudit_drc/ui/uygulama.js
+node --check boardaudit_drc/ui/gerber.js
+node --check boardaudit_drc/ui/ayarlar.js
+node --check web/pyodide_bridge.js
+node --check web/pyodide_worker.js
 ```
 
 ---

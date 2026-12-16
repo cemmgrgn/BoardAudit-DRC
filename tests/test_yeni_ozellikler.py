@@ -1,7 +1,7 @@
 """BoardAudit-DRC yeni özellikler birim ve entegrasyon testleri.
 
 Çalıştırma:
-    python -m unittest discover -s testler -v
+    python -m unittest discover -s tests -v
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ class TestKicadStackupVeCli(unittest.TestCase):
 
     def test_cli_json_markdown_ve_hata_cikis_kodu(self):
         # Arrange
-        ornek = KOK / "ornekler" / "kicad_ornek" / "kicad_ornek.kicad_pcb"
+        ornek = KOK / "examples" / "kicad_sample" / "kicad_sample.kicad_pcb"
         with tempfile.TemporaryDirectory() as td:
             buf_json = io.StringIO()
             buf_md = io.StringIO()

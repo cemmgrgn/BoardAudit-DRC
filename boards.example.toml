@@ -3,12 +3,12 @@
 
 [[kart]]
 ad = "Altium MPU6050 Breakout (MIT)"
-yol = "ornekler/altium_mpu6050/MPU6050_Breakout.PrjPcb"
+yol = "examples/altium_mpu6050/MPU6050_Breakout.PrjPcb"
 
 [[kart]]
 ad = "KiCad 9 TI MSPM0 Tutorial (MIT)"
-yol = "ornekler/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro"
+yol = "examples/kicad9_mspm0/TI-MSP-KICAD9-TUTORIAL.kicad_pro"
 
 [[kart]]
 ad = "KiCad Synthetic Test Fixture"
-yol = "ornekler/kicad_ornek/kicad_ornek.kicad_pcb"
+yol = "examples/kicad_sample/kicad_sample.kicad_pcb"

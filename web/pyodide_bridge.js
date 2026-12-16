@@ -10,7 +10,7 @@
   overlay.className = "web-yukleniyor";
   overlay.innerHTML = `
     <div class="web-yukleniyor-kart">
-      <img src="./statik/logo-64.png" alt="BoardAudit-DRC" width="48" height="48">
+      <img src="./static/logo-64.png" alt="BoardAudit-DRC" width="48" height="48">
       <h2>BoardAudit-DRC WebAssembly</h2>
       <p id="webYukMesaj">Python denetim motoru tarayıcıda başlatılıyor…</p>
       <div class="web-ilerleme"><div class="web-ilerleme-ic" id="webYukBar"></div></div>

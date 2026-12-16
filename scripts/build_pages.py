@@ -64,10 +64,10 @@ def build(out_dir: Path | None = None) -> Path:
         _zip_dir(zf, ole_pkg_dir, "olefile")
 
     # 2. Copy static frontend assets
-    statik_dir = hedef / "statik"
-    shutil.copytree(KOK / "boardaudit_drc" / "arayuz", statik_dir)
-    # index.html lives at root, not inside statik/
-    (statik_dir / "index.html").unlink(missing_ok=True)
+    static_dir = hedef / "static"
+    shutil.copytree(KOK / "boardaudit_drc" / "ui", static_dir)
+    # index.html lives at root, not inside static/
+    (static_dir / "index.html").unlink(missing_ok=True)
 
     # 3. Copy Pyodide worker + bridge
     shutil.copy2(KOK / "web" / "pyodide_worker.js", hedef / "pyodide_worker.js")
@@ -78,7 +78,7 @@ def build(out_dir: Path | None = None) -> Path:
     samples_dir.mkdir(parents=True)
     manifest_boards = []
     for s in SAMPLES:
-        src_sub = KOK / "ornekler" / s["dir"]
+        src_sub = KOK / "examples" / s["dir"]
         dst_sub = samples_dir / s["dir"]
         dst_sub.mkdir(parents=True, exist_ok=True)
         rel_files = []
@@ -94,13 +94,13 @@ def build(out_dir: Path | None = None) -> Path:
     )
 
     # 5. Transform index.html for GitHub Pages (relative paths + Pyodide bridge)
-    html = (KOK / "boardaudit_drc" / "arayuz" / "index.html").read_text("utf-8")
+    html = (KOK / "boardaudit_drc" / "ui" / "index.html").read_text("utf-8")
     html = html.replace('window.ANAHTAR = "{{ANAHTAR}}";', 'window.ANAHTAR = "web-pyodide";')
-    html = html.replace('href="/statik/', 'href="./statik/')
-    html = html.replace('src="/statik/', 'src="./statik/')
+    html = html.replace('href="/static/', 'href="./static/')
+    html = html.replace('src="/static/', 'src="./static/')
     html = html.replace(
-        '<script src="./statik/uygulama.js"></script>',
-        '<script src="./pyodide_bridge.js"></script>\n<script src="./statik/uygulama.js"></script>',
+        '<script src="./static/uygulama.js"></script>',
+        '<script src="./pyodide_bridge.js"></script>\n<script src="./static/uygulama.js"></script>',
     )
     (hedef / "index.html").write_text(html, "utf-8")
 

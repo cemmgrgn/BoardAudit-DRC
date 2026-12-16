@@ -50,4 +50,4 @@ Issues = "https://github.com/cemmgrgn/BoardAudit-DRC/issues"
 include = ["boardaudit_drc*"]
 
 [tool.setuptools.package-data]
-boardaudit_drc = ["varsayilan.toml", "arayuz/*"]
+boardaudit_drc = ["varsayilan.toml", "ui/*"]

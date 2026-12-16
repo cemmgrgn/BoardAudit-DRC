@@ -30,7 +30,7 @@ from urllib.parse import parse_qs, urlparse
 from . import __version__, denetimler, kurallar, rapor
 from .__main__ import KARTLAR, KOK, yukle
 
-ARAYUZ = Path(__file__).with_name("arayuz")
+ARAYUZ = Path(__file__).with_name("ui")
 RAPORLAR = KOK / "raporlar"
 ANAHTAR = secrets.token_urlsafe(24)
 _ID_RE = re.compile(r"^[a-z0-9-]+$")
@@ -691,8 +691,9 @@ class Isleyici(BaseHTTPRequestHandler):
         if u.path == "/":
             html = (ARAYUZ / "index.html").read_text("utf-8").replace("{{ANAHTAR}}", ANAHTAR)
             return self._gonder(200, html, "text/html; charset=utf-8")
-        if u.path.startswith("/statik/"):
-            f = (ARAYUZ / u.path[len("/statik/"):]).resolve()
+        if u.path.startswith("/static/") or u.path.startswith("/statik/"):
+            rel_s = u.path.split("/", 2)[2]
+            f = (ARAYUZ / rel_s).resolve()
             if ARAYUZ.resolve() in f.parents and f.is_file():
                 return self._gonder(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
             return self._gonder(404, {"hata": "yok"})

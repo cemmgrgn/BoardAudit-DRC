@@ -4,7 +4,7 @@ Büyük sürüm (64-256 px): bir PCB'nin teknik çizimi (dış hat, montaj delik
 ölçü çizgisi) ve üstünde bir büyüteç; merceğin içinde kırmızı mumlu kalemle bir onay işareti.
 Küçük sürüm (16-48 px): yalnız kart köşesi, büyüteç ve onay; ince çizgiler 16 px'de okunmaz.
 
-python araclar/logo_yap.py   ->  boardaudit_drc/arayuz/logo.png, logo-64.png, logo.ico, logo-onizleme.png
+python scripts/logo_yap.py   ->  boardaudit_drc/ui/logo.png, logo-64.png, logo.ico, logo-onizleme.png
 """
 import math
 import os
@@ -19,7 +19,7 @@ sys.path.insert(0, str(SKILL))
 from blueprint import Blueprint  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
-CIKTI = KOK / "boardaudit_drc" / "arayuz"
+CIKTI = KOK / "boardaudit_drc" / "ui"
 
 
 def daire(cx, cy, r, n=96):

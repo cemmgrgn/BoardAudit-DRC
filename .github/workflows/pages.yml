@@ -30,7 +30,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check --no-input .
 
       - name: Build static Pages bundle
-        run: python araclar/build_pages.py dist-pages
+        run: python scripts/build_pages.py dist-pages
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
