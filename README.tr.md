@@ -3,10 +3,11 @@
 <img src="boardaudit_drc/arayuz/logo.png" width="96" alt="BoardAudit-DRC logosu">
 
 [![CI](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml/badge.svg)](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml)
+[![Web Uygulaması](https://img.shields.io/badge/web%20uygulamas%C4%B1-GitHub%20Pages%20(Pyodide)-22c55e.svg)](https://cemmgrgn.github.io/BoardAudit-DRC/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-🇬🇧 [English Documentation](README.md)
+🇬🇧 [English Documentation](README.md) · 🌐 **[Tarayıcıda Hemen Dene (GitHub Pages / WebAssembly)](https://cemmgrgn.github.io/BoardAudit-DRC/)**
 
 Altium Designer (`PrjPcb`, `PcbDoc`, `SchDoc`), KiCad 6–9 (`.kicad_pro`, `.kicad_pcb`, `.kicad_sch`) ve RS-274X / Excellon Gerber setleri için yerel, çevrimdışı çalışan otomatik şema, PCB, DRC/DFM, ERC, DFA ve SI/PI denetçisi.
 
@@ -47,7 +48,11 @@ pip install -e ".[dev]"
 
 ## Kullanım
 
-### 1. Yerel Web Paneli
+### 0. Tarayıcıda Kurulumsuz Çalıştırma (GitHub Pages / Pyodide)
+
+Doğrudan **[https://cemmgrgn.github.io/BoardAudit-DRC/](https://cemmgrgn.github.io/BoardAudit-DRC/)** adresini açabilirsiniz. Tüm Python motoru (`boardaudit_drc`, `olefile`, `shapely`, `numpy`, `Pillow`) Pyodide WebAssembly ile tamamen tarayıcınızda çalışır — dosyalarınız hiçbir sunucuya gönderilmez. Açık kaynak Altium ve KiCad 9 örnek kartları hazır gelir; kendi `.PcbDoc`, `.PrjPcb`, `.SchDoc`, `.kicad_pcb` veya Gerber `.zip` dosyalarınızı sürükleyip bırakabilirsiniz.
+
+### 1. Yerel Web Paneli (Python)
 
 ```bash
 boardaudit-drc

@@ -57,7 +57,7 @@
           <span>Desteklenenler: .PcbDoc, .SchDoc, .PrjPcb, .kicad_pcb, .kicad_sch, Gerber klasörü veya .ZIP</span>
           <div class="ana-birak-eylem">
             <label class="birincil dugme">Dosya Seç ve Yükle<input type="file" id="anaYukleGirdi" multiple hidden></label>
-            <button type="button" class="ikincil" id="anaKlasorDugme">Bilgisayardan Proje Klasörü Bağla</button>
+            <button type="button" class="ikincil yerel-sadece" id="anaKlasorDugme">Bilgisayardan Proje Klasörü Bağla</button>
             <button type="button" class="ikincil" id="anaAyarDugme">⚙ Kuralları Özelleştir</button>
           </div>
         </div>
@@ -93,8 +93,8 @@
               <button type="button" id="zipIndirMenu" hidden>Üretilen Gerber ZIP İndir</button>
               <button type="button" id="jlcDugme">JLCPCB BOM + CPL CSV</button>
               <button type="button" id="yy1Dugme">NeoDen YY1 PnP CSV</button>
-              <button type="button" id="lcscDugme">LCSC Stok &amp; Basic Güncelle</button>
-              <button type="button" id="klasorDugme">Proje Klasörünü Aç</button>
+              <button type="button" id="lcscDugme" class="yerel-sadece">LCSC Stok &amp; Basic Güncelle</button>
+              <button type="button" id="klasorDugme" class="yerel-sadece">Proje Klasörünü Aç</button>
               <hr>
               <button type="button" id="silDugme" class="tehlike-oge">Projeyi Listeden Çıkar</button>
             </div>
@@ -155,8 +155,8 @@
             <button class="ikincil" id="gerberZipDugme" hidden>ZIP İndir</button>
             <button class="ikincil" id="gerberBulDugme">Proje Çıktısını Bul</button>
             <button class="ikincil" id="gerberXorDugme" title="İki Gerber setini piksel XOR ile karşılaştır">XOR Fark</button>
-            <button class="ikincil" data-gsec="gerber">Klasör</button>
-            <button class="ikincil" data-gsec="gerberzip">Zip</button>
+            <button class="ikincil yerel-sadece" data-gsec="gerber">Klasör</button>
+            <button class="ikincil yerel-sadece" data-gsec="gerberzip">Zip</button>
             <label class="ikincil dugme">Yükle<input type="file" id="gerberDosya" multiple hidden></label>
           </div>
         </div>
@@ -215,7 +215,7 @@
           <div class="kart-eylem">
             <button class="ikincil" id="bomJlcBtn">JLCPCB BOM + CPL</button>
             <button class="ikincil" id="bomYy1Btn">NeoDen YY1 PnP</button>
-            <button class="ikincil" id="bomLcscBtn">LCSC Güncelle</button>
+            <button class="ikincil yerel-sadece" id="bomLcscBtn">LCSC Güncelle</button>
           </div>
         </div>
         <div id="bomTablo" class="veri-tablo-kutu"></div>
@@ -293,7 +293,7 @@
     <p class="aciklama">Dosyalarınızı doğrudan tarayıcıya yükleyebilir ya da bilgisayarınızdaki Altium/KiCad proje klasörünü bağlayabilirsiniz. Orijinal dosyalarınıza hiçbir zaman dokunulmaz.</p>
     <div class="ekle-sekme" id="ekleSekme">
       <button type="button" data-es="yukle" aria-selected="true">Tarayıcıdan Dosya Yükle</button>
-      <button type="button" data-es="yerel" aria-selected="false">Bilgisayardan Klasör Bağla</button>
+      <button type="button" data-es="yerel" aria-selected="false" class="yerel-sadece">Bilgisayardan Klasör Bağla</button>
     </div>
     <div id="ekleYukleBolum">
       <div class="diyalog-birak" id="diyalogBirak">
@@ -345,7 +345,7 @@
     <label class="secenek-satir"><input type="checkbox" id="guTermalPasta"> <span><b>Büyük termal pad'lerde 2×2 pasta penceresi</b> (≥ 4 mm² pad'lerde ~%70 doluluk)</span></label>
     <label class="secenek-satir"><input type="checkbox" id="guYazi" checked> <span><b>Serigrafi yazılarını çiz</b> (gömülü vektör karakter seti)</span></label>
     <label class="secenek-satir"><input type="checkbox" id="guIpc" checked> <span><b>IPC-D-356 netlist üret ve öz-doğrula</b> (üretilen Gerber'da kısa/açık devre kontrolü)</span></label>
-    <label class="secenek-satir"><input type="checkbox" id="guKicadCli"> <span><b>KiCad CLI motorunu kullan</b> (yalnız KiCad projelerinde ve <code>kicad-cli</code> kuruluysa)</span></label>
+    <label class="secenek-satir yerel-sadece"><input type="checkbox" id="guKicadCli"> <span><b>KiCad CLI motorunu kullan</b> (yalnız KiCad projelerinde ve <code>kicad-cli</code> kuruluysa)</span></label>
     <p class="hata-metin" id="guHata" role="alert"></p>
     <div class="diyalog-eylem">
       <button value="iptal" class="ikincil" formnovalidate>Vazgeç</button>

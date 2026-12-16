@@ -3,10 +3,11 @@
 <img src="boardaudit_drc/arayuz/logo.png" width="96" alt="BoardAudit-DRC logo">
 
 [![CI](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml/badge.svg)](https://github.com/cemmgrgn/BoardAudit-DRC/actions/workflows/ci.yml)
+[![Web App](https://img.shields.io/badge/web%20app-GitHub%20Pages%20(Pyodide)-22c55e.svg)](https://cemmgrgn.github.io/BoardAudit-DRC/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-🇹🇷 [Türkçe Dokümantasyon](README.tr.md)
+🇹🇷 [Türkçe Dokümantasyon](README.tr.md) · 🌐 **[Try in Browser (GitHub Pages / WebAssembly)](https://cemmgrgn.github.io/BoardAudit-DRC/)**
 
 Offline, read-only automated schematic, PCB, and Gerber auditing tool for **Altium Designer** (`PrjPcb`, `PcbDoc`, `SchDoc`), **KiCad 6–9** (`.kicad_pro`, `.kicad_pcb`, `.kicad_sch`), and **RS-274X / Excellon** Gerber packages. Runs manufacturing DRC/DFM, ERC, DFA, SI/PI, impedance, BOM/CPL/NeoDen YY1 checks, generates Gerber/IPC-D-356 exports, serves an interactive local 2D/3D web UI, and integrates directly with **GitHub Actions**.
 
@@ -49,7 +50,11 @@ Core dependencies: `olefile`, `shapely`, `numpy`, `Pillow`.
 
 ## Usage
 
-### 1. Local Web UI
+### 0. Browser App (Zero Install — GitHub Pages / Pyodide)
+
+Open **[https://cemmgrgn.github.io/BoardAudit-DRC/](https://cemmgrgn.github.io/BoardAudit-DRC/)** directly in your browser. The full Python engine (`boardaudit_drc`, `olefile`, `shapely`, `numpy`, `Pillow`) runs client-side in WebAssembly via Pyodide — your PCB files never leave your device. Two MIT-licensed sample projects (Altium & KiCad 9) are preloaded, and you can drag and drop your own `.PcbDoc`, `.PrjPcb`, `.SchDoc`, `.kicad_pcb`, or Gerber `.zip` files.
+
+### 1. Local Web UI (Python)
 
 ```bash
 boardaudit-drc

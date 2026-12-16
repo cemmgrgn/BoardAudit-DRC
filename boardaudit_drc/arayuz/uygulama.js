@@ -17,6 +17,9 @@ const aktifVeri = () => (durum.kip === "gerber" ? durum.gerber : durum.veri);
 
 // ------------------------------------------------------------------ API
 async function api(yol, govde) {
+  if (window.BOARDAUDIT_BACKEND) {
+    return window.BOARDAUDIT_BACKEND.call(yol, govde);
+  }
   const r = await fetch(yol, {
     method: govde === undefined ? "GET" : "POST",
     headers: { "X-BoardAudit": window.ANAHTAR, "Content-Type": "application/json" },
@@ -951,8 +954,12 @@ async function jlcCalistir() {
   menuKapat();
   try {
     const r = await api("/api/jlc", { id: durum.secili });
-    bildir(`BOM ${r.bom_satir} satır, CPL ${r.cpl_parca} parça yazıldı`);
-    await api("/api/ac", { ne: "jlc" });
+    bildir(`BOM ${r.bom_satir} satır, CPL ${r.cpl_parca} parça hazır`);
+    if (window.BOARDAUDIT_BACKEND && r.indir_dosyalar) {
+      window.BOARDAUDIT_BACKEND.indirDosyalar(r.indir_dosyalar);
+    } else {
+      await api("/api/ac", { ne: "jlc" });
+    }
   } catch (e) { bildir(e.message, true); }
 }
 async function yy1Calistir() {
@@ -960,8 +967,12 @@ async function yy1Calistir() {
   try {
     const r = await api("/api/yy1", { id: durum.secili });
     const ozet = Object.entries(r.dosyalar || {}).map(([y, [, n]]) => `${y}: ${n}`).join(", ");
-    bildir(`NeoDen YY1 PnP yazıldı (${ozet || "0"})`);
-    await api("/api/ac", { ne: "jlc" });
+    bildir(`NeoDen YY1 PnP hazır (${ozet || "0"})`);
+    if (window.BOARDAUDIT_BACKEND && r.indir_dosyalar) {
+      window.BOARDAUDIT_BACKEND.indirDosyalar(r.indir_dosyalar);
+    } else {
+      await api("/api/ac", { ne: "jlc" });
+    }
   } catch (e) { bildir(e.message, true); }
 }
 async function lcscCalistir() {
@@ -1261,5 +1272,14 @@ async function kuralVeProfilYukle() {
 Object.assign(window, { durum, api, bildir, esc, zaman, bulgulariCiz, bulguSec, gorunurBulgular, denetle, kartlariYukle, kartSec, $, $$ });
 baglantilar();
 tuvalOlaylari();
-kuralVeProfilYukle();
-kartlariYukle().catch((e) => bildir(e.message, true));
+(async () => {
+  try {
+    if (window.BOARDAUDIT_BACKEND && window.BOARDAUDIT_BACKEND.ready) {
+      await window.BOARDAUDIT_BACKEND.ready;
+    }
+    await kuralVeProfilYukle();
+    await kartlariYukle();
+  } catch (e) {
+    bildir(e.message || String(e), true);
+  }
+})();

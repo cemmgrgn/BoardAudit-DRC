@@ -493,3 +493,25 @@ button, .dugme { cursor: pointer; border-radius: 3px; padding: 6px 14px; text-de
   .ayar-yerlesim { grid-template-columns: 1fr; }
   .ayar-menu { position: static; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 }
+
+/* WebAssembly (Pyodide) / GitHub Pages kipi */
+.web-mod .yerel-sadece { display: none !important; }
+.web-yukleniyor {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(11, 15, 20, 0.88); backdrop-filter: blur(6px);
+}
+.web-yukleniyor[hidden] { display: none !important; }
+.web-yukleniyor-kart {
+  width: min(440px, 92vw); padding: 26px 28px; border-radius: 14px;
+  background: var(--panel, #141a22); border: 1px solid var(--cizgi, #263140);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); text-align: center;
+}
+.web-yukleniyor-kart h2 { margin: 8px 0 6px; font-size: 18px; color: var(--yazi, #e6edf3); }
+.web-yukleniyor-kart p { margin: 0 0 16px; font-size: 13px; color: var(--soluk, #8b949e); }
+.web-ilerleme { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.web-ilerleme-ic { height: 100%; width: 12%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.25s ease; }
+.web-rozet {
+  display: inline-block; margin-top: 14px; padding: 3px 10px; border-radius: 999px;
+  font-size: 11.5px; color: #9ae5bc; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.28);
+}

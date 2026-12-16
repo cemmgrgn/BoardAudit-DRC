@@ -67,7 +67,7 @@ function resimYukle(ad) {
     const im = new Image();
     im.onload = () => { G.img[ad] = im; ok(im); };
     im.onerror = () => ok(null);
-    im.src = G.veri.onek + ad;
+    im.src = (G.veri.png_veri && G.veri.png_veri[ad]) || (G.veri.onek + ad);
   });
 }
 
@@ -730,7 +730,7 @@ async function xorCalistir() {
     const hizaNot = r.hizalandi ? ` · <b style="color:#9ae5bc">Orijin otomatik hizalandı (Δx=${r.ofset[0]} mm, Δy=${r.ofset[1]} mm)</b>` : "";
     kutu.innerHTML = `<p style="margin:0 0 10px;font-size:12.5px;color:var(--soluk)">A (kırmızı): <code>${esc(r.kaynak_a)}</code> ↔ B (yeşil): <code>${esc(r.kaynak_b)}</code>${hizaNot}</p>
       <div class="xor-kartlar">${r.katmanlar.map((k) => `<div class="xor-kart"><header><b>${esc(k.ad)}</b><span style="color:${k.fark_yuzde > 0.1 ? "var(--uyari)" : "#67d89c"}">%${k.fark_yuzde} fark</span></header>
-      <img src="${esc(r.onek + k.png)}" alt="${esc(k.ad)}"></div>`).join("")}</div>`;
+      <img src="${esc((r.png_veri && r.png_veri[k.png]) || (r.onek + k.png))}" alt="${esc(k.ad)}"></div>`).join("")}</div>`;
     $("#gXorTab").hidden = false;
     sekmeSec("xor");
     bildir(`XOR farkı hazır (${r.katmanlar.length} katman)`);
@@ -739,6 +739,13 @@ async function xorCalistir() {
 
 function zipIndir() {
   if (!G.veri || !G.veri.zip_url) return bildir("Önce PCB'den Gerber üretin.", true);
+  if (G.veri.zip_url.startsWith("blob:")) {
+    const a = document.createElement("a");
+    a.href = G.veri.zip_url;
+    a.download = G.veri.zip_ad || "BoardAudit-Gerber-JLCPCB.zip";
+    a.click();
+    return;
+  }
   window.open(`${G.veri.zip_url}&k=${encodeURIComponent(window.ANAHTAR)}`, "_blank");
 }
 
