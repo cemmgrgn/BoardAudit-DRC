@@ -532,7 +532,8 @@ def zorunlu(T, C):
     for tt, anahtar, ad, kural in (("fiducial", "fiducial_min", "fiducial", "§7 Fiducial (makine dizgisi)"),
                                    ("led", "led_min", "LED", "§7 Güç LED'i ve kullanıcı LED'i"),
                                    ("test", "test_noktasi_min", "test noktası", "§7 Test noktaları")):
-        n = len(say(tt))
+        # serbest pad'in adı tek olmayabilir (hepsi "FID"): parçalar ada, serbest pad'ler adede göre sayılır
+        n = len(say(tt)) if tt != "fiducial" else len(say(tt)) + sum(not p.ref for _, p in PC.fiducial_padleri(T, C.tur))
         if n < K[anahtar]:
             out.append(Bulgu("uyari", "GENEL-ZORUNLU", f"Kartta {ad} eksik: {n} adet (en az {K[anahtar]})",
                              f"Kural sayfası her kartta {ad} istiyor.", kural, olcum=str(n)))

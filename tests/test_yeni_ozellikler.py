@@ -259,6 +259,38 @@ class TestRfCpwgVeYeniErcDfa(unittest.TestCase):
         self.assertIn("DFA-POLARITE", kodlar)
         self.assertIn("DFA-YUKSEKLIK", kodlar)
 
+    def test_dfa_serbest_pad_fiducial_sayilir_ve_cevresi_denetlenir(self):
+        # Arrange: parçaya bağlı olmayan üç fiducial; yalnız FID1'in 0,3 mm ötesinden iz geçiyor
+        K = _kurallar()
+        T = Tasarim(ad="fid", kaynak="altium", pcb_var=True, katmanlar=[("Top", "sinyal"), ("Bottom", "sinyal")])
+        T.padler += [Pad(None, ad, None, x, 5, 1.0, 1.0, 0, yuz, sekil="yuvarlak")
+                     for ad, x, yuz in (("FID1", 5, "T"), ("FID2", 25, "T"), ("FID3_B", 45, "B"))]
+        T.padler.append(Pad(None, "1", "GND", 35, 5, 1.0, 1.0, 0, "T"))                 # fiducial olmayan serbest pad
+        T.izler.append(Iz("Top", 0, 5.9, 10, 5.9, 0.2, "GND"))
+        T.izler.append(Iz("Top", 40, 5.9, 50, 5.9, 0.2, "GND"))                          # FID3'ün karşı yüzünde
+        C = denetimler.Baglam(T, K)
+
+        # Act
+        bulgu = [b for b in inceleme.dfa(T, C) if b.kod == "DFA-FIDUCIAL"]
+        eksik = [b for b in denetimler.zorunlu(T, C) if "fiducial" in b.baslik]
+
+        # Assert
+        self.assertEqual(len(bulgu), 1)
+        self.assertEqual(bulgu[0].konum, [(5, 5, "T")])
+        self.assertEqual(bulgu[0].olcum, "0.30 mm")
+        self.assertIn("FID1", bulgu[0].detay)
+        self.assertEqual(eksik, [])
+
+    def test_mlcc_kenar_onerisi_paralel_yerlesim(self):
+        K = _kurallar()
+        T = Tasarim(ad="mlcc", kaynak="altium", pcb_var=True, katmanlar=[("Top", "sinyal"), ("Bottom", "sinyal")])
+        T.kenar = [(0, 0, 30, 0), (30, 0, 30, 20), (30, 20, 0, 20), (0, 20, 0, 0)]
+        T.parcalar["C1"] = Parca("C1", "100nF", kilif="0603", x=10, y=0.8, yuz="T")
+        T.padler += [Pad("C1", "1", "+3V3", 9.25, 0.8, 0.8, 0.8, 0, "T"), Pad("C1", "2", "GND", 10.75, 0.8, 0.8, 0.8, 0, "T")]
+        bulgu = [b for b in uretim.dfa(T, denetimler.Baglam(T, K)) if b.kod == "DFA-MLCC-KENAR"]
+        self.assertEqual(len(bulgu), 1)
+        self.assertIn("kesim çizgisine paralel", bulgu[0].detay)
+
     def test_sematik_pcb_netlist_farki_yakalanir(self):
         # Arrange
         K = _kurallar()

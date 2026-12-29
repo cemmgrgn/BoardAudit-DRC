@@ -265,7 +265,7 @@ def dfa(T, C):
         if mlcc:
             out.append(Bulgu("uyari", "DFA-MLCC-KENAR", f"{len(mlcc)} seramik kondansatör kart kenarına {D.get('mlcc_kenar_mm', 1.0)} mm'den yakın",
                              "Panelden ayırma (V-cut, mouse-bite) ve montajda kart eğilince MLCC çatlar, çoğu zaman kısa devre "
-                             "yapar. Kenardan uzaklaştırın, kenara paralel değil dik yerleştirin. "
+                             "yapar. Kenardan uzaklaştırın, uzun kenarını kesim çizgisine paralel yerleştirin (Murata). "
                              + _kisalt(f"{r} ({d:.2f} mm)" for r, d, _ in sorted(mlcc, key=lambda x: x[1])) + ".", K_DFA,
                              refs=[r for r, _, _ in mlcc], konum=[(p.x, p.y, p.yuz) for _, _, p in mlcc[:12]],
                              olcum=f"{max(min(d for _, d, _ in mlcc), 0):.2f} mm"))

@@ -4,6 +4,18 @@ from __future__ import annotations
 
 import re
 
+def fiducial_padleri(T, tur_):
+    """Fiducial pad'leri [(ad, pad)]: fiducial parçaları ve adı FID / FD / FIDUCIAL ile başlayan serbest yüzey pad'leri."""
+    out = []
+    for p in T.padler:
+        if p.ref:
+            if tur_.get(p.ref) == "fiducial":
+                out.append((p.ref, p))
+        elif p.delik <= 0 and re.fullmatch(r"(FID|FD|FIDUCIAL)([ _-]?\d+)?([ _-]\w+)?", (p.pin or "").strip(), re.I):
+            out.append((p.pin.strip(), p))
+    return out
+
+
 # --------------------------------------------------------------------------- tür
 def tur(p):
     """Designator önekine göre tür; önek belirsizse kütüphane / açıklama metnine bakılır."""

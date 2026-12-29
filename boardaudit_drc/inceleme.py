@@ -555,35 +555,39 @@ def dfa(T, C):
         return []
     D = C.K.get("dfa", {})
     out = []
-    fid = [p for p in T.padler if p.ref and C.tur.get(p.ref) == "fiducial"]
+    fid = PC.fiducial_padleri(T, C.tur)
     if fid:
         try:
             from shapely.geometry import Point
             from .uretim import _geo
             G = _geo(T, C)
-            yakin = []
-            for p in fid:
+            yakin, konum, en_az = [], [], None
+            bosluk = D.get("fiducial_bosluk_mm", 1.0)
+            for ad, p in fid:
+                kendi = G.pad_dugum.get(id(p))
+                merkez = Point(p.x, p.y)
                 r = max(p.w, p.h) / 2
-                cevre = Point(p.x, p.y).buffer(r + D.get("fiducial_bosluk_mm", 1.0))
+                cevre = merkez.buffer(r + bosluk - 0.02)   # tam sınırdaki dökümü yay yuvarlaması yüzünden bildirme
                 kat = [k for k in G.agac if (p.yuz == "B") == (k == G.sinyal[-1]) and k in (G.sinyal[0], G.sinyal[-1])]
-                for k in kat:
-                    for j in G.agac[k].query(cevre, predicate="intersects"):
-                        o = G.katman_obj[k][j]
-                        if o.ad.startswith(f"{p.ref}."):
-                            continue
-                        yakin.append(p.ref)
-                        break
+                ara = [max(merkez.distance(o.g) - r, 0.0) for k in kat
+                       for o in (G.katman_obj[k][j] for j in G.agac[k].query(cevre, predicate="intersects"))
+                       if o.dugum != kendi and not (p.ref and o.ad.startswith(f"{p.ref}."))]
+                if ara:
+                    yakin.append(ad)
+                    konum.append((p.x, p.y, p.yuz))
+                    en_az = min(ara) if en_az is None else min(en_az, min(ara))
             if yakin:
-                out.append(Bulgu("uyari", "DFA-FIDUCIAL", f"{len(set(yakin))} fiducial çevresinde bakır var",
-                                 "Fiducial'ın çevresinde (pad çapının yarısı + 1 mm) bakır ve maske açıklığı dışında hiçbir şey "
+                out.append(Bulgu("uyari", "DFA-FIDUCIAL", f"{len(yakin)} fiducial çevresinde bakır var",
+                                 f"Fiducial pad'inin kenarından {bosluk:g} mm içinde bakır ve maske açıklığı dışında hiçbir şey "
                                  "olmamalı; dizgi makinesinin kamerası işareti bulamaz. " + ", ".join(sorted(set(yakin))) + ".",
-                                 K_DFA, refs=sorted(set(yakin)),
-                                 konum=[(p.x, p.y, p.yuz) for p in fid if p.ref in yakin][:10]))
+                                 K_DFA, refs=sorted({p.ref for _, p in fid if p.ref in yakin}),
+                                 konum=konum[:10], olcum=f"{en_az:.2f} mm"))
         except ImportError:
             pass
         alt_parca = any(p.yuz == "B" for r, p in T.parcalar.items() if C.tur.get(r) not in ("fiducial", "test", "delik"))
-        alt_fid = len({p.ref for p in fid if p.yuz == "B"})
-        if alt_parca and alt_fid < 2 and len({p.ref for p in fid if p.yuz == "T"}) >= 2:
+        yuz_say = lambda y: len({p.ref or id(p) for _, p in fid if p.yuz == y})
+        alt_fid = yuz_say("B")
+        if alt_parca and alt_fid < 2 and yuz_say("T") >= 2:
             out.append(Bulgu("bilgi", "DFA-FIDUCIAL-ALT", "Alt yüzde parça var, alt yüzde fiducial az",
                              f"Alt yüzde {alt_fid} fiducial. İki yüzlü dizgide her yüze en az iki (tercihen üç, çaprazlama) "
                              "fiducial konur; JLC kart kenarındaki işaretleri de kullanabilir.", K_DFA))
